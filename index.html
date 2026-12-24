@@ -3,9 +3,14 @@
 body{margin:0;padding:16px;font-family:Avenir Next,system-ui,sans-serif;background:#fbfaf6;color:#1f2420}
 h1{font-size:24px;margin:0 0 12px;border-bottom:4px solid #b8860b;padding-bottom:8px}h2{font-size:15px;margin:0 0 4px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:16px}
-.g{height:390px}.big{height:540px}section{display:flex;flex-direction:column;min-width:0}.tradingview-widget-container{flex:1;min-height:0}
+.g{height:470px}.big{height:540px}section{display:flex;flex-direction:column;min-width:0}.tradingview-widget-container{flex:1;min-height:0}
+.tf{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 </style></head><body><h1>Gold desk</h1>
-<div class="grid"><section class="g"><h2>5 minutes</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "5m", "showIntervalTabs": false, "displayMode": "single"}</script></div></section><section class="g"><h2>15 minutes</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "15m", "showIntervalTabs": false, "displayMode": "single"}</script></div></section><section class="g"><h2>1 hour</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "1h", "showIntervalTabs": false, "displayMode": "single"}</script></div></section><section class="g"><h2>4 hours</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "4h", "showIntervalTabs": false, "displayMode": "single"}</script></div></section></div>
+<div class="grid tf"><section class="g"><h2>5 minutes</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "5m", "showIntervalTabs": false, "displayMode": "multiple"}</script></div></section><section class="g"><h2>15 minutes</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "15m", "showIntervalTabs": false, "displayMode": "multiple"}</script></div></section><section class="g"><h2>1 hour</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "1h", "showIntervalTabs": false, "displayMode": "multiple"}</script></div></section><section class="g"><h2>4 hours</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "4h", "showIntervalTabs": false, "displayMode": "multiple"}</script></div></section></div>
+<section style="margin-bottom:16px"><h2>How to read the bias</h2>
+<p><b>Moving Averages</b> show trend direction. <b>Oscillators</b> show momentum and stretched moves. <b>Summary</b> combines the two.</p>
+<p><b>4 hours and 1 hour</b> give the bigger direction. <b>15 and 5 minutes</b> show short-term movement.</p>
+<p>Higher and lower timeframes agree: momentum is aligned. 4 hours says Sell but 5 and 15 minutes say Buy: possibly a short bounce. Mostly Neutral: no clear bias.</p></section>
 <section style="margin-bottom:16px"><h2>Your agents</h2>
 <p><input id="topic" placeholder="Your ntfy topic name" autocomplete="off"> <button id="save">Connect</button> <button id="aRef">Refresh</button> <span id="status">Not connected</span></p>
 <p id="toggles"></p><ul id="alerts" style="max-height:320px;overflow:auto;padding:0;list-style:none"></ul></section>
@@ -37,62 +42,6 @@ async function load(){
 $("save").onclick=()=>{topic=$("topic").value.trim();items=[];draw();try{localStorage.setItem("goldTopic",topic)}catch(e){};load()};
 $("aRef").onclick=()=>{$("status").textContent="Refreshing...";load()};
 load();setInterval(load,60000);
-})();
-</script>
-<section style="margin-bottom:16px"><h2>Position size</h2>
-<p class="f"><label>Account ($) <input id="pBal" type="number" inputmode="decimal" value="10000"></label>
-<label>Risk (%) <input id="pRisk" type="number" inputmode="decimal" step="0.1" value="0.5"></label>
-<label>Entry <input id="pEntry" type="number" inputmode="decimal"></label>
-<label>Stop loss <input id="pStop" type="number" inputmode="decimal"></label></p>
-<p id="pOut">Enter your entry and stop loss.</p></section>
-<section style="margin-bottom:16px"><h2>Trade journal</h2>
-<p class="f"><label>Side <select id="jSide"><option>Buy</option><option>Sell</option></select></label>
-<label>Entry <input id="jEntry" type="number" inputmode="decimal"></label>
-<label>Stop <input id="jStop" type="number" inputmode="decimal"></label>
-<label>Target <input id="jTarget" type="number" inputmode="decimal"></label>
-<label>Lots <input id="jLots" type="number" inputmode="decimal" step="0.01"></label>
-<label>Reason <input id="jWhy"></label> <button id="jAdd">Add trade</button> <button id="jCsv">Download CSV</button></p>
-<p id="jSum"></p><div style="overflow-x:auto"><table id="jList"></table></div></section>
-<style>.f{display:flex;flex-wrap:wrap;gap:10px}input,select,button{font-size:16px;padding:4px}input[type=number]{width:100px}td{padding:6px 10px;border-top:1px solid #ddd}</style>
-<script>
-(function(){
-const $=id=>document.getElementById(id), v=id=>parseFloat($(id).value);
-function size(){
-  const b=v("pBal"),r=v("pRisk"),d=Math.abs(v("pEntry")-v("pStop"));
-  if(!(b>0&&r>0&&d>0)){$("pOut").textContent="Enter your entry and stop loss.";return}
-  const risk=b*r/100, lots=Math.floor(risk/(d*100)*100)/100;
-  $("pOut").textContent=lots<0.01?"Stop is too wide for this risk. Even 0.01 lot would risk $"+d.toFixed(2)+".":"Use "+lots.toFixed(2)+" lot, risking $"+(lots*100*d).toFixed(2)+". Assumes 1 lot = 100 oz.";
-}
-["pBal","pRisk","pEntry","pStop"].forEach(i=>$(i).oninput=size);
-let trades=[], canSave=true;
-try{trades=JSON.parse(localStorage.getItem("goldJournal")||"[]")}catch(e){canSave=false}
-const save=()=>{if(!canSave)return false;try{localStorage.setItem("goldJournal",JSON.stringify(trades));return true}catch(e){return false}};
-const pnl=t=>(t.exit-t.entry)*(t.side==="Buy"?1:-1)*t.lots*100;
-function draw(warn){
-  const done=trades.filter(t=>t.exit>0), wins=done.filter(t=>pnl(t)>0).length, net=done.reduce((a,t)=>a+pnl(t),0);
-  $("jSum").textContent=(done.length?done.length+" closed, "+Math.round(100*wins/done.length)+"% won, net $"+net.toFixed(2)+" before costs":"No closed trades yet")+(warn?". Could not save in this browser.":"");
-  $("jList").replaceChildren(...trades.slice().reverse().map(t=>{
-    const tr=document.createElement("tr");
-    [t.date,t.side+" "+t.lots+" lot","Entry "+t.entry,"SL "+t.stop,"TP "+(t.target||"-"),t.why].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.append(td)});
-    const res=document.createElement("td");
-    if(t.exit>0){const r=(t.exit-t.entry)*(t.side==="Buy"?1:-1)/Math.abs(t.entry-t.stop);res.textContent="Exit "+t.exit+", $"+pnl(t).toFixed(2)+" ("+r.toFixed(1)+"R)"}
-    else{const i=document.createElement("input"),b=document.createElement("button");i.type="number";i.placeholder="Exit";b.textContent="Close trade";
-      b.onclick=()=>{const x=parseFloat(i.value);if(x>0){t.exit=x;draw(!save())}};res.append(i,b)}
-    const del=document.createElement("td"),d=document.createElement("button");d.textContent="Delete";
-    d.onclick=()=>{if(d.textContent==="Delete"){d.textContent="Tap again to delete";return}trades.splice(trades.indexOf(t),1);draw(!save())};
-    del.append(d);tr.append(res,del);return tr}));
-}
-$("jAdd").onclick=()=>{
-  const t={date:new Date().toLocaleDateString("en-IN"),side:$("jSide").value,entry:v("jEntry"),stop:v("jStop"),target:v("jTarget")||0,lots:v("jLots"),why:$("jWhy").value.trim(),exit:0};
-  if(!(t.entry>0&&t.stop>0&&t.lots>0&&t.stop!==t.entry)){$("jSum").textContent="Fill in entry, stop and lots first.";return}
-  trades.push(t);draw(!save());["jEntry","jStop","jTarget","jLots","jWhy"].forEach(i=>$(i).value="");
-};
-$("jCsv").onclick=()=>{
-  const q=x=>'"'+String(x).replace(/"/g,'""').replace(/^[=+@-]/,"'$&")+'"';
-  const rows=[["date","side","lots","entry","stop","target","exit","reason"],...trades.map(t=>[t.date,t.side,t.lots,t.entry,t.stop,t.target,t.exit,t.why])];
-  const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(rows.map(r=>r.map(q).join(",")).join("\n"));a.download="gold_journal.csv";a.click();
-};
-draw(!canSave);
 })();
 </script>
 <section class="big" style="margin-bottom:16px"><h2>Price</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"colorTheme": "light", "locale": "en", "width": "100%", "height": "100%", "isTransparent": true, "symbol": "OANDA:XAUUSD", "interval": "240", "timezone": "Asia/Kolkata", "theme": "light", "autosize": true, "hide_side_toolbar": false}</script></div></section>
