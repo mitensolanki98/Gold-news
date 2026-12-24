@@ -2,6 +2,7 @@
 import json, os, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 IST = timezone(timedelta(hours=5, minutes=30))
 CAL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
@@ -52,8 +53,15 @@ def main():
         req = urllib.request.Request(url, data=text.encode(), headers={"Title": agent})
         urllib.request.urlopen(req, timeout=20)
     now = datetime.now(IST)
-    for msg in plan(json.loads(get(CAL)), now, sent):
-        send(msg)
+    try:
+        events = json.loads(get(CAL))
+        due = plan(events, now, sent)
+        high = sum(e["country"] == "USD" and e["impact"] == "High" for e in events)
+        print(f"Calendar: {high} high-impact US events this week, {len(due)} new warning(s)")
+        for msg in due:
+            send(msg)
+    except Exception as e:
+        print("Calendar failed:", e)
     for name, (on, query, words) in AGENTS.items():
         if not on:
             continue
@@ -63,9 +71,21 @@ def main():
         except Exception as e:
             print(name, "failed:", e)
             continue
-        for title in pick(items, words, sent)[:1]:      # at most one per agent per check
+        found = pick(items, words, sent)
+        print(f"{name}: read {len(items)} headlines, {len(found)} new match(es), sending {min(len(found), 1)}")
+        for title in found[:1]:      # at most one per agent per check
             send(title, name)
             sent.append(title)
+    try:                                    # headline list for the dashboard
+        items = ET.fromstring(get(RSS + urllib.parse.quote("gold price when:1d"))).findall("./channel/item")
+        rows = sorted(([int(parsedate_to_datetime(i.findtext("pubDate")).timestamp()), (i.findtext("title") or "")[:150]]
+                       for i in items), reverse=True)[:20]
+        while rows and len(json.dumps(rows, ensure_ascii=False).encode()) > 3500:
+            rows.pop()
+        urllib.request.urlopen(urllib.request.Request(url + "-news", data=json.dumps(rows, ensure_ascii=False).encode()), timeout=20)
+        print(f"Dashboard news: sent {len(rows)} headlines")
+    except Exception as e:
+        print("Dashboard news failed:", e)
     if os.environ.get("TEST") == "true":
         send("Test: your gold news checker is working.")
 
