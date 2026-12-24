@@ -1,12 +1,12 @@
 """Checks US news and gold headlines, then pushes to your iPhone through the ntfy app."""
-import json, os, urllib.parse, urllib.request
+import json, os, re, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 IST = timezone(timedelta(hours=5, minutes=30))
 CAL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
-RSS = "https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q="
+RSS = "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q="
 
 # name: (switched on, search words, the headline must contain one of these)
 AGENTS = {
@@ -45,6 +45,17 @@ def pick(items, words, sent):
     return [t for t in titles if t not in sent and any(k in t.lower() for k in keys)]
 
 
+# local-market stories that don't belong on a spot gold / US dollar list
+LOCAL = re.compile(r"\b(india|indian|rupees?|rs|inr|mcx|sensex|nifty|delhi|mumbai|chennai|kolkata|bengaluru|hyderabad|"
+                   r"2[24]k|2[24] ?carat|sona|pakistan|dubai|vietnam|philippines|moneycontrol|"
+                   r"economic times|mint|ndtv|news18|business standard|hindustan)\b|\u20b9|10 ?grams?|per tola", re.I)
+
+
+def market_gold(title):
+    t = title.lower()
+    return any(k in t for k in ("gold", "xau", "bullion")) and not LOCAL.search(title)
+
+
 def main():
     url = "https://ntfy.sh/" + os.environ["NTFY_TOPIC"]
     history = get(url + "/json?poll=1&since=12h").decode().splitlines()
@@ -77,7 +88,8 @@ def main():
             send(title, name)
             sent.append(title)
     try:                                    # headline list for the dashboard
-        items = ET.fromstring(get(RSS + urllib.parse.quote("gold price when:1d"))).findall("./channel/item")
+        items = ET.fromstring(get(RSS + urllib.parse.quote('"spot gold" OR XAUUSD OR "gold prices" (dollar OR Fed OR yields) when:1d'))).findall("./channel/item")
+        items = [i for i in items if market_gold(i.findtext("title") or "")]
         rows = sorted(([int(parsedate_to_datetime(i.findtext("pubDate")).timestamp()), (i.findtext("title") or "")[:150]]
                        for i in items), reverse=True)[:20]
         while rows and len(json.dumps(rows, ensure_ascii=False).encode()) > 3500:
